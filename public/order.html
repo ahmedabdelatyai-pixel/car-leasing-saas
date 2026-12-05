@@ -227,6 +227,139 @@
     .animate-island-pulse {
       animation: islandPulse 3s infinite ease-in-out;
     }
+
+    /* =====================================================
+       LUXE MOTION SYSTEM — premium, GPU-only (transform/opacity)
+       ===================================================== */
+    :root {
+      --lux-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --lux-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* 1. Staggered entrance (fade + slide-up) */
+    @keyframes luxEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to   { opacity: 1; transform: none; }
+    }
+    .lux-enter {
+      opacity: 0;
+      animation: luxEnter 0.62s var(--lux-out) forwards;
+      animation-delay: calc(var(--i, 0) * 55ms);
+    }
+
+    /* 2. Tactile press on cards */
+    .lux-card {
+      transition: transform 0.28s var(--lux-out), border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform;
+    }
+    .lux-card:active { transform: scale(0.97); }
+    .lux-card.lux-in-cart {
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35), 0 12px 32px -12px rgba(249, 115, 22, 0.45);
+    }
+
+    /* 3. Image reveal after load */
+    .lux-img { opacity: 0; transform: scale(1.08); transition: opacity 0.6s ease, transform 0.9s var(--lux-out); }
+    .lux-img.is-loaded { opacity: 1; transform: scale(1); }
+    .lux-card:hover .lux-img.is-loaded { transform: scale(1.06); }
+
+    /* 4. Add button -> stepper morph */
+    @keyframes luxMorphIn {
+      0%   { opacity: 0; transform: scale(0.6); border-radius: 999px; }
+      60%  { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .lux-morph-in { animation: luxMorphIn 0.48s var(--lux-spring) both; transform-origin: center; }
+    @keyframes luxQtyPop {
+      0% { transform: translateY(6px) scale(0.6); opacity: 0; }
+      100% { transform: none; opacity: 1; }
+    }
+    .lux-qty-pop { display: inline-block; animation: luxQtyPop 0.32s var(--lux-spring) both; }
+
+    /* 5. Cart island spring-in & bump (uses individual `translate` so it never fights Tailwind transforms) */
+    @keyframes luxSpringUp {
+      0%   { translate: 0 140%; opacity: 0; }
+      55%  { translate: 0 -10%; opacity: 1; }
+      75%  { translate: 0 4%; }
+      100% { translate: 0 0; opacity: 1; }
+    }
+    .lux-spring-up { animation: luxSpringUp 0.72s var(--lux-out) both; }
+    @keyframes luxBump {
+      0% { scale: 1; } 35% { scale: 1.28; } 65% { scale: 0.94; } 100% { scale: 1; }
+    }
+    .lux-bump { animation: luxBump 0.5s var(--lux-spring); }
+    @keyframes luxShine {
+      from { transform: translateX(-120%) skewX(-18deg); }
+      to   { transform: translateX(220%) skewX(-18deg); }
+    }
+    .lux-shine { position: relative; overflow: hidden; }
+    .lux-shine::after {
+      content: ''; position: absolute; inset: 0; width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      animation: luxShine 0.9s ease-out;
+      pointer-events: none;
+    }
+
+    /* 6. Fly-to-cart ghost */
+    .lux-fly {
+      position: fixed; z-index: 9999; pointer-events: none;
+      width: 46px; height: 46px; border-radius: 999px; object-fit: cover;
+      border: 2px solid #fb923c;
+      box-shadow: 0 10px 30px rgba(249, 115, 22, 0.55);
+    }
+
+    /* 7. Sliding category indicator */
+    #categories-bar { position: sticky; }
+    .lux-cat-indicator {
+      position: absolute; bottom: 3px; height: 3px; border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #f97316, #ef4444);
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.7);
+      transition: transform 0.55s var(--lux-spring), width 0.55s var(--lux-spring);
+      pointer-events: none; left: 0;
+    }
+
+    /* 8. Live tracking route */
+    .lux-route-track { position: relative; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+    .lux-route-fill {
+      position: absolute; top: 0; bottom: 0; right: 0; width: 0; border-radius: 999px;
+      background: linear-gradient(270deg, #f59e0b, #f97316, #ef4444);
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.55);
+      transition: width 1.6s var(--lux-out);
+    }
+    .lux-route-fill::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit;
+      background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.18) 0 6px, transparent 6px 12px);
+      animation: luxStripes 1s linear infinite;
+    }
+    @keyframes luxStripes { from { background-position: 0 0; } to { background-position: 24px 0; } }
+    .lux-route-bike {
+      position: absolute; top: 50%; right: 0; font-size: 22px; line-height: 1;
+      transform: translate(50%, -62%);
+      transition: right 1.6s var(--lux-out);
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
+    }
+    .lux-route-bike > span { display: inline-block; animation: luxRide 0.5s ease-in-out infinite alternate; }
+    @keyframes luxRide { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-3px) rotate(2deg); } }
+    .lux-stop {
+      position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 999px;
+      transform: translate(50%, -50%);
+      background: #1f2937; border: 2px solid rgba(255,255,255,0.2);
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+    .lux-stop.done { background: #f97316; border-color: #fdba74; }
+    .lux-stop.current::before, .lux-stop.current::after {
+      content: ''; position: absolute; inset: -2px; border-radius: 999px;
+      border: 2px solid #f97316; animation: luxPulse 1.8s ease-out infinite;
+    }
+    .lux-stop.current::after { animation-delay: 0.9s; }
+    @keyframes luxPulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.8); opacity: 0; } }
+    .lux-eta-digit { font-variant-numeric: tabular-nums; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lux-enter, .lux-morph-in, .lux-qty-pop, .lux-spring-up, .lux-bump { animation: none !important; opacity: 1 !important; }
+      .lux-img { opacity: 1; transform: none; transition: none; }
+      .lux-route-fill, .lux-route-bike, .lux-cat-indicator { transition: none !important; }
+      .lux-route-fill::after, .lux-route-bike > span, .lux-stop.current::before, .lux-stop.current::after, .lux-shine::after { animation: none !important; }
+    }
   </style>
   <script>
     function applyTheme(theme) {
@@ -297,7 +430,7 @@
   <!-- HERO & ORDER TYPE SELECTOR -->
   <section class="p-4 space-y-4">
     <!-- Switcher: Delivery vs Takeaway vs Dine-in -->
-    <div class="bg-black/30 p-1 rounded-2xl border border-white/10 flex gap-1">
+    <div class="lux-enter bg-black/30 p-1 rounded-2xl border border-white/10 flex gap-1" style="--i: 0">
       <button onclick="setOrderType('DELIVERY')" id="btn-delivery" class="flex-1 py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md">
         <span>🛵 دليفري</span>
       </button>
@@ -325,7 +458,7 @@
     </div>
 
     <!-- Delivery Fee & Time Info Banner -->
-    <div class="bg-gradient-to-r from-orange-500/10 via-amber-500/5 to-transparent border border-orange-500/20 rounded-2xl p-3 flex justify-between items-center text-xs">
+    <div class="lux-enter bg-gradient-to-r from-orange-500/10 via-amber-500/5 to-transparent border border-orange-500/20 rounded-2xl p-3 flex justify-between items-center text-xs" style="--i: 1">
       <div class="flex items-center gap-2 text-slate-300">
         <span class="text-lg">⏱️</span>
         <span>وقت التجهيز والتوصيل: <strong class="text-orange-400 font-bold" id="rest-time-badge">30 - 45 دقيقة</strong></span>
@@ -336,7 +469,7 @@
     </div>
 
     <!-- Loyalty Rewards Incentive Banner -->
-    <div id="loyalty-hero-banner" class="bg-gradient-to-r from-amber-500/10 via-orange-500/15 to-transparent border border-orange-500/20 rounded-2xl p-3 flex items-center justify-between gap-3 text-xs">
+    <div id="loyalty-hero-banner" class="lux-enter bg-gradient-to-r from-amber-500/10 via-orange-500/15 to-transparent border border-orange-500/20 rounded-2xl p-3 flex items-center justify-between gap-3 text-xs" style="--i: 2">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-orange-600/30 border border-orange-500/40 flex items-center justify-center text-lg shrink-0">
           🎁
@@ -355,7 +488,7 @@
     </div>
 
     <!-- Contact & Address Quick Banner -->
-    <div class="bg-black/30 border border-white/5 rounded-2xl p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-[11px] text-slate-400">
+    <div class="lux-enter bg-black/30 border border-white/5 rounded-2xl p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-[11px] text-slate-400" style="--i: 3">
       <div class="flex items-center gap-1.5 text-slate-300">
         <span>📍</span>
         <span id="rest-address">ارض الفضالي موازي لشارع 34 متفرع من ش مسجد حمزه برج عماد الرحمن 3 ب</span>
@@ -369,7 +502,7 @@
     </div>
 
     <!-- Social Media Channels Bar -->
-    <div id="social-channels-bar" class="hidden bg-black/30 border border-white/5 rounded-2xl p-2.5 flex items-center justify-between gap-2 text-xs flex-wrap">
+    <div id="social-channels-bar" class="lux-enter hidden bg-black/30 border border-white/5 rounded-2xl p-2.5 flex items-center justify-between gap-2 text-xs flex-wrap" style="--i: 4">
       <div class="flex items-center gap-2">
         <span class="text-sm">✨</span>
         <span class="text-[11px] font-bold text-slate-300">تابعونا وتواصلوا معنا:</span>
@@ -1091,7 +1224,22 @@
           🔥 كل المنيو
         </button>
         ${pillsHtml}
+        <span id="lux-cat-indicator" class="lux-cat-indicator" aria-hidden="true"></span>
       `;
+      requestAnimationFrame(() => moveCategoryIndicator(activeFilter || 'ALL', false));
+    }
+
+    // Slides the gradient indicator under the active pill with spring physics
+    function moveCategoryIndicator(catId, smoothScroll = true) {
+      const indicator = document.getElementById('lux-cat-indicator');
+      const pill = document.getElementById(`pill-${catId}`);
+      if (!indicator || !pill) return;
+      const inset = 12;
+      indicator.style.width = `${Math.max(16, pill.offsetWidth - inset * 2)}px`;
+      indicator.style.transform = `translateX(${pill.offsetLeft + inset}px)`;
+      if (smoothScroll && pill.scrollIntoView) {
+        pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
     }
 
     function filterCategory(catId) {
@@ -1105,24 +1253,80 @@
         activeBtn.classList.remove('bg-white/5', 'text-slate-300');
         activeBtn.classList.add('bg-orange-600', 'text-white');
       }
+      moveCategoryIndicator(catId);
 
       renderMenuCards();
     }
 
     // 3. Render Menu Dishes
+    const luxReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let menuItemById = new Map();
+
+    function buildCardActionHtml(item, inCart, animateMorph = false, animateQty = false) {
+      const isAvailable = (item.isAvailable !== false) && !item.isOutOfStock;
+      const img = (item.imageUrl && !item.imageUrl.includes('unsplash.com')) ? item.imageUrl : '/dajja_logo.jpg';
+
+      if (!isAvailable) {
+        return `<span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/5 text-slate-500 text-[10px] font-bold">غير متوفر حالياً 🚫</span>`;
+      }
+      if (inCart) {
+        return `
+          <div class="${animateMorph ? 'lux-morph-in ' : ''}flex items-center gap-1.5 bg-orange-600/20 border border-orange-500/40 rounded-xl p-1 shadow-sm">
+            <button type="button" onclick="updateCartItemQty('${item.id}', -1)" title="تقليل أو حذف" class="w-6 h-6 rounded-lg bg-black/50 hover:bg-black/80 text-white font-bold flex items-center justify-center transition-all text-xs active:scale-90">-</button>
+            <span class="${animateQty ? 'lux-qty-pop ' : ''}text-xs font-black text-white px-1.5 min-w-[1.2rem] text-center font-mono">${inCart.quantity}</span>
+            <button type="button" onclick="updateCartItemQty('${item.id}', 1, this)" title="زيادة الكمية" class="w-6 h-6 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-bold flex items-center justify-center transition-all text-xs active:scale-90">+</button>
+          </div>
+        `;
+      }
+      return `
+        <button type="button" onclick="addToCart('${item.id}', '${item.name.replace(/'/g, "\\'")}', ${item.price}, '${img}', ${item.pointsCost || 0}, this)" class="${animateMorph ? 'lux-morph-in ' : ''}px-3 py-1.5 rounded-xl bg-orange-600/15 hover:bg-orange-600 border border-orange-500/30 text-orange-400 hover:text-white text-[11px] font-black transition-all flex items-center gap-1 active:scale-95">
+          <span>+ إضافة</span>
+        </button>
+      `;
+    }
+
+    function syncMenuCardsWithCart(changedId = null, morphed = false) {
+      document.querySelectorAll('[data-menu-card-id]').forEach(cardEl => {
+        const id = cardEl.getAttribute('data-menu-card-id');
+        if (changedId && id !== changedId) return;
+        const item = menuItemById.get(id);
+        if (!item) return;
+
+        const isAvailable = (item.isAvailable !== false) && !item.isOutOfStock;
+        const inCart = cart.find(i => i.id === id);
+
+        if (isAvailable) {
+          cardEl.classList.toggle('border-orange-500/40', !!inCart);
+          cardEl.classList.toggle('bg-orange-950/10', !!inCart);
+          cardEl.classList.toggle('lux-in-cart', !!inCart);
+          cardEl.classList.toggle('border-white/5', !inCart);
+        }
+
+        const actionSlot = cardEl.querySelector('[data-card-action]');
+        if (actionSlot) {
+          actionSlot.innerHTML = buildCardActionHtml(item, inCart, morphed && id === changedId, !morphed && id === changedId);
+        }
+      });
+    }
+
     function renderMenuCards() {
       const container = document.getElementById('menu-sections-container');
       if (!restaurantData || !restaurantData.categories) return;
+
+      menuItemById.clear();
+      restaurantData.categories.forEach(c => (c.items || []).forEach(it => menuItemById.set(it.id, it)));
 
       let filteredCategories = restaurantData.categories;
       if (activeFilter !== 'ALL') {
         filteredCategories = restaurantData.categories.filter(c => c.id === activeFilter);
       }
 
+      let cardIndex = 0;
       container.innerHTML = filteredCategories.map(cat => {
         if (!cat.items || cat.items.length === 0) return '';
 
         const itemsHtml = cat.items.map(item => {
+          const idx = cardIndex++;
           const isAvailable = (item.isAvailable !== false) && !item.isOutOfStock;
           const pointsRewardBadge = item.pointsCost && item.pointsCost > 0
             ? `<span class="bg-gradient-to-r from-amber-500 to-orange-500 text-black text-[9px] font-black px-2 py-0.5 rounded-full shadow-md font-mono">🎁 ${item.pointsCost} نقطة</span>`
@@ -1132,30 +1336,12 @@
             : '';
           const img = (item.imageUrl && !item.imageUrl.includes('unsplash.com')) ? item.imageUrl : '/dajja_logo.jpg';
           const inCart = cart.find(i => i.id === item.id);
-
-          let actionBtnHtml = '';
-          if (!isAvailable) {
-            actionBtnHtml = `<span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/5 text-slate-500 text-[10px] font-bold">غير متوفر حالياً 🚫</span>`;
-          } else if (inCart) {
-            actionBtnHtml = `
-              <div class="flex items-center gap-1.5 bg-orange-600/20 border border-orange-500/40 rounded-xl p-1 shadow-sm">
-                <button type="button" onclick="updateCartItemQty('${item.id}', -1)" title="تقليل أو حذف" class="w-6 h-6 rounded-lg bg-black/50 hover:bg-black/80 text-white font-bold flex items-center justify-center transition-all text-xs active:scale-95">-</button>
-                <span class="text-xs font-black text-white px-1.5 min-w-[1.2rem] text-center font-mono">${inCart.quantity}</span>
-                <button type="button" onclick="updateCartItemQty('${item.id}', 1)" title="زيادة الكمية" class="w-6 h-6 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-bold flex items-center justify-center transition-all text-xs active:scale-95">+</button>
-              </div>
-            `;
-          } else {
-            actionBtnHtml = `
-              <button type="button" onclick="addToCart('${item.id}', '${item.name.replace(/'/g, "\\'")}', ${item.price}, '${img}', ${item.pointsCost || 0})" class="px-3 py-1.5 rounded-xl bg-orange-600/15 hover:bg-orange-600 border border-orange-500/30 text-orange-400 hover:text-white text-[11px] font-black transition-all flex items-center gap-1 active:scale-95">
-                <span>+ إضافة</span>
-              </button>
-            `;
-          }
+          const actionBtnHtml = buildCardActionHtml(item, inCart, false, false);
 
           return `
-            <div class="bg-[#111827] border ${!isAvailable ? 'border-white/5 opacity-60' : inCart ? 'border-orange-500/40 bg-orange-950/10' : 'border-white/5 hover:border-orange-500/20'} rounded-2xl p-3 flex gap-3 relative transition-all duration-300">
+            <div data-menu-card-id="${item.id}" style="--i: ${Math.min(idx, 12)}" class="lux-card lux-enter bg-[#111827] border ${!isAvailable ? 'border-white/5 opacity-60' : inCart ? 'border-orange-500/40 bg-orange-950/10 lux-in-cart' : 'border-white/5 hover:border-orange-500/20'} rounded-2xl p-3 flex gap-3 relative">
               <div class="relative w-24 h-24 rounded-xl overflow-hidden shrink-0 bg-black/40">
-                <img src="${img}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.src='/dajja_logo.jpg'">
+                <img src="${img}" alt="${item.name}" class="w-full h-full object-cover lux-img" onload="this.classList.add('is-loaded')" onerror="this.src='/dajja_logo.jpg'; this.classList.add('is-loaded')">
                 <div class="absolute top-2 right-2 flex flex-col gap-1 items-end z-10">
                   ${regularBadge}
                   ${pointsRewardBadge}
@@ -1169,7 +1355,7 @@
                 </div>
                 <div class="flex justify-between items-center mt-2">
                   <span class="text-xs font-black text-orange-400 font-mono">${Number(item.price)} ج.م</span>
-                  ${actionBtnHtml}
+                  <div data-card-action="${item.id}">${actionBtnHtml}</div>
                 </div>
               </div>
             </div>
@@ -1178,7 +1364,7 @@
 
         return `
           <div class="space-y-3">
-            <h3 class="text-sm font-black text-slate-200 flex items-center gap-2 border-r-4 border-orange-500 pr-2">
+            <h3 class="lux-enter text-sm font-black text-slate-200 flex items-center gap-2 border-r-4 border-orange-500 pr-2" style="--i: 0">
               <span>${cat.icon || '🍔'}</span> ${cat.name}
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1187,37 +1373,114 @@
           </div>
         `;
       }).join('');
+
+      // Ensure cached images reveal immediately
+      container.querySelectorAll('img.lux-img').forEach(im => {
+        if (im.complete) im.classList.add('is-loaded');
+      });
     }
 
+    // Premium Fly-to-Cart ghost thumbnail animation
+    function flyToCart(sourceEl, imageUrl) {
+      if (luxReducedMotion() || !sourceEl) return;
+      const target = document.getElementById('cart-total-qty') || document.getElementById('dock-cart-qty');
+      if (!target) return;
+
+      const cardImg = sourceEl.closest('[data-menu-card-id]')?.querySelector('img') || sourceEl;
+      const startRect = cardImg.getBoundingClientRect();
+      const endRect = target.getBoundingClientRect();
+      if (!startRect.width || !endRect.width) return;
+
+      const ghost = document.createElement('img');
+      ghost.src = imageUrl || '/dajja_logo.jpg';
+      ghost.className = 'lux-fly';
+      ghost.style.left = `${startRect.left + startRect.width / 2 - 23}px`;
+      ghost.style.top = `${startRect.top + startRect.height / 2 - 23}px`;
+      document.body.appendChild(ghost);
+
+      const dx = (endRect.left + endRect.width / 2) - (startRect.left + startRect.width / 2);
+      const dy = (endRect.top + endRect.height / 2) - (startRect.top + startRect.height / 2);
+
+      const anim = ghost.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 65}px) scale(0.85)`, opacity: 0.95, offset: 0.45 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.25)`, opacity: 0.1 }
+      ], { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+
+      anim.onfinish = () => ghost.remove();
+    }
+
+    // Smooth animated price counter (e.g. 120 -> 255 ج.م)
+    const priceAnimFrames = new WeakMap();
+    function animatePriceValue(el, fromVal, toVal, suffix = ' ج.م') {
+      if (!el) return;
+      if (luxReducedMotion() || fromVal === toVal) {
+        el.innerText = `${toVal}${suffix}`;
+        return;
+      }
+      if (priceAnimFrames.has(el)) cancelAnimationFrame(priceAnimFrames.get(el));
+      const start = performance.now();
+      const duration = 340;
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const current = Math.round(fromVal + (toVal - fromVal) * eased);
+        el.innerText = `${current}${suffix}`;
+        if (p < 1) {
+          priceAnimFrames.set(el, requestAnimationFrame(step));
+        } else {
+          el.innerText = `${toVal}${suffix}`;
+          priceAnimFrames.delete(el);
+        }
+      };
+      priceAnimFrames.set(el, requestAnimationFrame(step));
+    }
+
+    function triggerClassAnimation(el, className) {
+      if (!el || luxReducedMotion()) return;
+      el.classList.remove(className);
+      void el.offsetWidth;
+      el.classList.add(className);
+    }
+
+    let prevCartQty = 0;
+    let prevCartTotal = 0;
+
     // 4. Cart Operations
-    function addToCart(id, name, price, imageUrl, pointsCost = 0) {
+    function addToCart(id, name, price, imageUrl, pointsCost = 0, sourceEl = null) {
       const existing = cart.find(i => i.id === id);
+      const wasInCart = !!existing;
       if (existing) {
         existing.quantity++;
       } else {
         cart.push({ id, name, price: Number(price), quantity: 1, imageUrl, notes: '', pointsCost });
       }
-      updateCartUI();
+      updateCartUI({ changedId: id, morphed: !wasInCart });
+      flyToCart(sourceEl, imageUrl);
       showQuickToast(`تم إضافة ${name} للسلة 🍔`);
     }
 
-    function updateCartItemQty(id, change) {
+    function updateCartItemQty(id, change, sourceEl = null) {
       const item = cart.find(i => i.id === id);
       if (!item) return;
 
+      const img = item.imageUrl;
       item.quantity += change;
+      let removed = false;
       if (item.quantity <= 0) {
         cart = cart.filter(i => i.id !== id);
+        removed = true;
         showQuickToast(`تم حذف ${item.name} من السلة 🗑️`);
       }
-      updateCartUI();
+      updateCartUI({ changedId: id, morphed: removed });
+      if (change > 0 && sourceEl) flyToCart(sourceEl, img);
     }
 
     function removeCartItem(id) {
       const item = cart.find(i => i.id === id);
       const name = item ? item.name : 'الصنف';
       cart = cart.filter(i => i.id !== id);
-      updateCartUI();
+      updateCartUI({ changedId: id, morphed: true });
       showQuickToast(`تم حذف ${name} من السلة 🗑️`);
     }
 
@@ -1226,7 +1489,7 @@
       if (!confirm('هل أنت متأكد من تفريغ سلة الطلبات بالكامل؟')) return;
       cart = [];
       selectedRedeemPoints = 0;
-      updateCartUI();
+      updateCartUI({ syncAll: true });
       showQuickToast('تم تفريغ السلة بنجاح');
     }
 
@@ -1266,18 +1529,29 @@
       }
     }
 
-    function updateCartUI() {
+    function updateCartUI(opts = {}) {
       const totalQty = cart.reduce((acc, it) => acc + it.quantity, 0);
       const subtotal = cart.reduce((acc, it) => acc + (it.price * it.quantity), 0);
       const deliveryFee = currentOrderType === 'DELIVERY' ? Number(restaurantData?.deliveryFee || 15) : 0;
       const total = Math.max(0, subtotal + deliveryFee);
 
-      // Bottom floating island
+      // Bottom floating island with spring entrance, bump, shine & animated total counter
       const bar = document.getElementById('sticky-cart-bar');
+      const qtyEl = document.getElementById('cart-total-qty');
+      const priceEl = document.getElementById('cart-total-price');
       if (totalQty > 0) {
+        const justAppeared = prevCartQty === 0;
         bar.classList.remove('hidden');
-        document.getElementById('cart-total-qty').innerText = totalQty;
-        document.getElementById('cart-total-price').innerText = `${total} ج.م`;
+        if (justAppeared) {
+          triggerClassAnimation(bar, 'lux-spring-up');
+          const islandBtn = bar.querySelector('button');
+          if (islandBtn) triggerClassAnimation(islandBtn, 'lux-shine');
+        }
+        if (qtyEl) {
+          qtyEl.innerText = totalQty;
+          if (totalQty !== prevCartQty) triggerClassAnimation(qtyEl, 'lux-bump');
+        }
+        animatePriceValue(priceEl, prevCartTotal, total);
         const quickCount = document.getElementById('cart-quick-count-label');
         if (quickCount) quickCount.innerText = `${totalQty} وجبة`;
       } else {
@@ -1290,9 +1564,12 @@
 
       // Floating Dock Bar update
       const dockQty = document.getElementById('dock-cart-qty');
-      if (dockQty) dockQty.innerText = totalQty;
+      if (dockQty) {
+        dockQty.innerText = totalQty;
+        if (totalQty !== prevCartQty && totalQty > 0) triggerClassAnimation(dockQty, 'lux-bump');
+      }
       const dockTotal = document.getElementById('dock-cart-total');
-      if (dockTotal) dockTotal.innerText = `${total} ج.م`;
+      if (dockTotal) animatePriceValue(dockTotal, prevCartTotal, total);
 
       // Step 1 Summary
       const s1Subtotal = document.getElementById('step1-subtotal');
@@ -1300,9 +1577,9 @@
       const s1Fee = document.getElementById('step1-delivery-fee');
       if (s1Fee) s1Fee.innerText = currentOrderType === 'DELIVERY' ? `${deliveryFee} ج.م` : 'مجاناً 🎁';
       const s1Total = document.getElementById('step1-total');
-      if (s1Total) s1Total.innerText = `${total} ج.م`;
+      if (s1Total) animatePriceValue(s1Total, prevCartTotal, total);
       const s1BtnTotal = document.getElementById('step1-btn-total');
-      if (s1BtnTotal) s1BtnTotal.innerText = `${total} ج.م`;
+      if (s1BtnTotal) animatePriceValue(s1BtnTotal, prevCartTotal, total);
 
       // Step 2 Summary
       const sumSub = document.getElementById('summary-subtotal');
@@ -1310,7 +1587,10 @@
       const sumFee = document.getElementById('summary-delivery-fee');
       if (sumFee) sumFee.innerText = currentOrderType === 'DELIVERY' ? `${deliveryFee} ج.م` : 'مجاناً 🎁';
       const sumTotal = document.getElementById('summary-total');
-      if (sumTotal) sumTotal.innerText = `${total} ج.م`;
+      if (sumTotal) animatePriceValue(sumTotal, prevCartTotal, total);
+
+      prevCartQty = totalQty;
+      prevCartTotal = total;
 
       // Update Points Earn Preview
       const spendRatio = Number(restaurantData?.loyaltySpendRatio || 10);
@@ -1320,8 +1600,12 @@
         earnEl.innerText = `+${pointsToEarn} نقطة`;
       }
 
-      // Re-render menu cards to sync inline +/- counters
-      renderMenuCards();
+      // Sync inline +/- counters in-place (preserves smooth scroll & plays morph animation)
+      if (opts.changedId) {
+        syncMenuCardsWithCart(opts.changedId, !!opts.morphed);
+      } else {
+        syncMenuCardsWithCart(null, false);
+      }
 
       // Inside Modal Items
       const container = document.getElementById('cart-items-container');
@@ -1697,15 +1981,36 @@
       }
     }
 
+    let trackingEtaInterval = null;
+
+    function stopTrackingEtaTimer() {
+      if (trackingEtaInterval) {
+        clearInterval(trackingEtaInterval);
+        trackingEtaInterval = null;
+      }
+    }
+
+    function parseEstimatedMinutes(estStr) {
+      const nums = String(estStr || '').match(/\d+/g);
+      if (!nums || nums.length === 0) return 35;
+      if (nums.length >= 2) return Math.round((Number(nums[0]) + Number(nums[1])) / 2);
+      return Number(nums[0]) || 35;
+    }
+
     function displayTrackingResult(order) {
+      stopTrackingEtaTimer();
       const resultArea = document.getElementById('track-result-area');
       resultArea.classList.remove('hidden');
 
+      const isDelivery = order.orderType === 'DELIVERY';
+      const isCancelled = order.status === 'CANCELLED';
+      const isDelivered = order.status === 'DELIVERED';
+
       const statuses = [
-        { key: 'PENDING', label: 'تم الاستلام 🕒' },
-        { key: 'PREPARING', label: 'في المطبخ 🍳' },
-        { key: 'ON_THE_WAY', label: order.orderType === 'DELIVERY' ? 'في الطريق مع الكابتن 🛵' : 'جاهز للاستلام 🥡' },
-        { key: 'DELIVERED', label: 'تم التسليم بالهناء والشفاء ✅' }
+        { key: 'PENDING', label: 'تم الاستلام 🕒', short: 'استلام' },
+        { key: 'PREPARING', label: 'في المطبخ 🍳', short: 'تحضير' },
+        { key: 'ON_THE_WAY', label: isDelivery ? 'في الطريق مع الكابتن 🛵' : 'جاهز للاستلام 🥡', short: isDelivery ? 'في الطريق' : 'جاهز' },
+        { key: 'DELIVERED', label: 'تم التسليم بالهناء والشفاء ✅', short: 'وصل' }
       ];
 
       const statusMap = {
@@ -1716,11 +2021,24 @@
         'DELIVERED': 3
       };
 
-      const currentIdx = statusMap[order.status] !== undefined ? statusMap[order.status] : 0;
+      const currentIdx = isCancelled ? -1 : (statusMap[order.status] !== undefined ? statusMap[order.status] : 0);
+      const progressPct = isCancelled ? 0 : Math.round((currentIdx / (statuses.length - 1)) * 100);
+      const stopPositions = [0, 33.33, 66.66, 100];
+
+      const routeStopsHtml = statuses.map((st, idx) => {
+        const isDone = !isCancelled && idx <= currentIdx;
+        const isCurrent = !isCancelled && idx === currentIdx;
+        return `<span class="lux-stop ${isDone ? 'done' : ''} ${isCurrent ? 'current' : ''}" style="right: ${stopPositions[idx]}%;" title="${st.label}"></span>`;
+      }).join('');
+
+      const routeLabelsHtml = statuses.map((st, idx) => {
+        const isDone = !isCancelled && idx <= currentIdx;
+        return `<span class="text-[9px] font-bold ${isDone ? 'text-orange-400' : 'text-slate-500'}">${st.short}</span>`;
+      }).join('');
 
       const stepperHtml = statuses.map((st, idx) => {
-        const isDone = idx <= currentIdx;
-        const isCurrent = idx === currentIdx;
+        const isDone = !isCancelled && idx <= currentIdx;
+        const isCurrent = !isCancelled && idx === currentIdx;
         const color = isDone ? 'text-orange-400 font-black' : 'text-slate-500';
         const icon = isDone ? '🟢' : '⚪';
 
@@ -1742,8 +2060,15 @@
         </div>
       `).join('');
 
+      const etaHeadline = isCancelled
+        ? '<span class="text-xs font-black text-rose-400">تم إلغاء الطلب ❌</span>'
+        : isDelivered
+          ? '<span class="text-xs font-black text-emerald-400">تم التسليم بالهناء والشفاء 🎉</span>'
+          : `<span class="text-[10px] text-slate-400 block">الوقت المتوقع للوصول</span>
+             <span id="lux-eta-countdown" class="lux-eta-digit text-base font-black text-orange-400 font-mono">--:--</span>`;
+
       resultArea.innerHTML = `
-        <div class="bg-black/50 rounded-2xl p-4 border border-white/10 space-y-3.5 shadow-xl">
+        <div class="lux-enter bg-black/50 rounded-2xl p-4 border border-white/10 space-y-3.5 shadow-xl" style="--i: 0">
           <!-- Order Header -->
           <div class="flex justify-between items-start border-b border-white/10 pb-3">
             <div>
@@ -1753,10 +2078,36 @@
             </div>
             <div class="text-right space-y-1">
               <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white/10 text-white">
-                ${order.orderType === 'DELIVERY' ? '🛵 دليفري' : order.orderType === 'DINE_IN' ? '🍽️ صالة' : '🥡 تيك واي'}
+                ${isDelivery ? '🛵 دليفري' : order.orderType === 'DINE_IN' ? '🍽️ صالة' : '🥡 تيك واي'}
               </span>
               ${order.customerName ? `<span class="text-[10px] text-slate-300 block font-bold">العميل: ${order.customerName}</span>` : ''}
               ${order.customerPhone ? `<span class="text-[9px] text-orange-400/80 block font-mono">📱 ${order.customerPhone}</span>` : ''}
+            </div>
+          </div>
+
+          <!-- Animated Delivery Progress Route & Live ETA -->
+          <div class="bg-gradient-to-br from-orange-950/30 via-black/40 to-black/60 border border-orange-500/20 rounded-2xl p-3.5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] text-orange-400 font-bold flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full ${isCancelled ? 'bg-rose-500' : isDelivered ? 'bg-emerald-400' : 'bg-orange-400 animate-ping'}"></span>
+                  <span>${isCancelled ? 'الطلب ملغي' : (statuses[currentIdx]?.label || 'جاري المتابعة')}</span>
+                </span>
+              </div>
+              <div class="text-left">
+                ${etaHeadline}
+              </div>
+            </div>
+
+            <div class="px-2 pt-3 pb-1">
+              <div class="lux-route-track">
+                <div id="lux-route-fill" class="lux-route-fill" style="width: 0%;"></div>
+                ${routeStopsHtml}
+                ${!isCancelled ? `<div id="lux-route-bike" class="lux-route-bike" style="right: 0%;"><span>${isDelivery ? '🛵' : '🥡'}</span></div>` : ''}
+              </div>
+              <div class="flex justify-between items-center mt-3">
+                ${routeLabelsHtml}
+              </div>
             </div>
           </div>
 
@@ -1785,13 +2136,20 @@
 
           <!-- Captain Info -->
           ${order.captain ? `
-            <div class="p-3 bg-emerald-950/30 border border-emerald-500/30 rounded-2xl flex justify-between items-center">
-              <div>
-                <span class="text-[9px] text-emerald-400 block font-bold">🛵 كابتن التوصيل:</span>
-                <span class="text-xs font-black text-white">${order.captain.name}</span>
-                <span class="text-[10px] text-slate-400 block font-mono">${order.captain.phone}</span>
+            <div class="lux-enter p-3 bg-emerald-950/30 border border-emerald-500/30 rounded-2xl flex justify-between items-center" style="--i: 1">
+              <div class="flex items-center gap-2.5">
+                <div class="relative w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-lg shrink-0">
+                  <span>🛵</span>
+                  <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                </div>
+                <div>
+                  <span class="text-[9px] text-emerald-400 block font-bold">كابتن التوصيل في الطريق إليك:</span>
+                  <span class="text-xs font-black text-white">${order.captain.name}</span>
+                  <span class="text-[10px] text-slate-400 block font-mono">${order.captain.phone}</span>
+                </div>
               </div>
-              <a href="tel:${order.captain.phone}" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black flex items-center gap-1 shadow">
+              <a href="tel:${order.captain.phone}" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black flex items-center gap-1 shadow active:scale-95 transition-all">
                 <span>اتصال 📞</span>
               </a>
             </div>
@@ -1804,6 +2162,39 @@
           </div>
         </div>
       `;
+
+      // Animate progress route & scooter on next frame
+      requestAnimationFrame(() => {
+        const fill = document.getElementById('lux-route-fill');
+        const bike = document.getElementById('lux-route-bike');
+        if (fill) fill.style.width = `${progressPct}%`;
+        if (bike) bike.style.right = `${progressPct}%`;
+      });
+
+      // Live ETA countdown if order is active
+      if (!isCancelled && !isDelivered) {
+        const totalEstMin = parseEstimatedMinutes(restaurantData?.estimatedTime);
+        const createdMs = new Date(order.createdAt).getTime();
+        const targetMs = (isNaN(createdMs) ? Date.now() : createdMs) + totalEstMin * 60 * 1000;
+
+        const updateEta = () => {
+          const el = document.getElementById('lux-eta-countdown');
+          if (!el) {
+            stopTrackingEtaTimer();
+            return;
+          }
+          const diffSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+          if (diffSec <= 0) {
+            el.innerText = 'دقائق ويصل 🔥';
+            return;
+          }
+          const mins = Math.floor(diffSec / 60);
+          const secs = diffSec % 60;
+          el.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} دقيقة`;
+        };
+        updateEta();
+        trackingEtaInterval = setInterval(updateEta, 1000);
+      }
     }
 
     // ----------------------------------------------------
@@ -1900,7 +2291,7 @@
     }
     function closeCartModal() { document.getElementById('cart-modal').classList.add('hidden'); document.getElementById('cart-modal').classList.remove('flex'); }
     function openTrackModal() { document.getElementById('track-modal').classList.remove('hidden'); document.getElementById('track-modal').classList.add('flex'); }
-    function closeTrackModal() { document.getElementById('track-modal').classList.add('hidden'); document.getElementById('track-modal').classList.remove('flex'); }
+    function closeTrackModal() { stopTrackingEtaTimer(); document.getElementById('track-modal').classList.add('hidden'); document.getElementById('track-modal').classList.remove('flex'); }
 
     function showQuickToast(msg) {
       const toast = document.createElement('div');
