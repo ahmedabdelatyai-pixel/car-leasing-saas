@@ -1,5 +1,5 @@
 ﻿// Service Worker for Dajja POS & Restaurant Dashboard (Offline-First Resilience)
-const CACHE_NAME = 'dajja-pos-cache-v1';
+const CACHE_NAME = 'dajja-pos-cache-v2';
 
 const STATIC_ASSETS = [
   '/',

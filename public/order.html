@@ -254,7 +254,8 @@
     }
     .lux-card:active { transform: scale(0.97); }
     .lux-card.lux-in-cart {
-      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35), 0 12px 32px -12px rgba(249, 115, 22, 0.45);
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.45), 0 12px 32px -10px rgba(249, 115, 22, 0.45) !important;
+      border-color: rgba(249, 115, 22, 0.6) !important;
     }
 
     /* 3. Image reveal after load */
@@ -318,23 +319,24 @@
     }
 
     /* 8. Live tracking route */
-    .lux-route-track { position: relative; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+    .lux-route-track { position: relative; height: 7px; border-radius: 999px; background: rgba(24, 59, 50, 0.16); }
+    body.dark-theme .lux-route-track, html[data-theme="dark"] .lux-route-track { background: rgba(255,255,255,0.12); }
     .lux-route-fill {
       position: absolute; top: 0; bottom: 0; right: 0; width: 0; border-radius: 999px;
       background: linear-gradient(270deg, #f59e0b, #f97316, #ef4444);
       box-shadow: 0 0 14px rgba(249, 115, 22, 0.55);
-      transition: width 1.6s var(--lux-out);
+      transition: width 1.2s var(--lux-out);
     }
     .lux-route-fill::after {
       content: ''; position: absolute; inset: 0; border-radius: inherit;
-      background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.18) 0 6px, transparent 6px 12px);
+      background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.22) 0 6px, transparent 6px 12px);
       animation: luxStripes 1s linear infinite;
     }
     @keyframes luxStripes { from { background-position: 0 0; } to { background-position: 24px 0; } }
     .lux-route-bike {
       position: absolute; top: 50%; right: 0; font-size: 22px; line-height: 1;
       transform: translate(50%, -62%);
-      transition: right 1.6s var(--lux-out);
+      transition: right 1.2s var(--lux-out);
       filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
     }
     .lux-route-bike > span { display: inline-block; animation: luxRide 0.5s ease-in-out infinite alternate; }
@@ -342,7 +344,7 @@
     .lux-stop {
       position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 999px;
       transform: translate(50%, -50%);
-      background: #1f2937; border: 2px solid rgba(255,255,255,0.2);
+      background: var(--bg-surface); border: 2px solid var(--border-stone);
       transition: background 0.4s ease, border-color 0.4s ease;
     }
     .lux-stop.done { background: #f97316; border-color: #fdba74; }
@@ -1229,18 +1231,21 @@
       requestAnimationFrame(() => moveCategoryIndicator(activeFilter || 'ALL', false));
     }
 
-    // Slides the gradient indicator under the active pill with spring physics
+    // Slides the gradient indicator under the active pill with spring physics (RTL-safe)
     function moveCategoryIndicator(catId, smoothScroll = true) {
+      const container = document.getElementById('categories-bar');
       const indicator = document.getElementById('lux-cat-indicator');
       const pill = document.getElementById(`pill-${catId}`);
-      if (!indicator || !pill) return;
-      const inset = 12;
-      indicator.style.width = `${Math.max(16, pill.offsetWidth - inset * 2)}px`;
+      if (!container || !indicator || !pill) return;
+      const inset = 10;
+      const w = Math.max(18, pill.offsetWidth - inset * 2);
+      indicator.style.width = `${w}px`;
       indicator.style.transform = `translateX(${pill.offsetLeft + inset}px)`;
       if (smoothScroll && pill.scrollIntoView) {
         pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       }
     }
+    window.addEventListener('resize', () => moveCategoryIndicator(activeFilter || 'ALL', false));
 
     function filterCategory(catId) {
       activeFilter = catId;
@@ -1380,13 +1385,16 @@
       });
     }
 
-    // Premium Fly-to-Cart ghost thumbnail animation
-    function flyToCart(sourceEl, imageUrl) {
-      if (luxReducedMotion() || !sourceEl) return;
+    // Premium Fly-to-Cart ghost thumbnail animation (uses card ID so DOM morph never breaks it)
+    function flyToCart(itemId, sourceEl, imageUrl) {
+      if (luxReducedMotion()) return;
       const target = document.getElementById('cart-total-qty') || document.getElementById('dock-cart-qty');
       if (!target) return;
 
-      const cardImg = sourceEl.closest('[data-menu-card-id]')?.querySelector('img') || sourceEl;
+      const cardImg = (itemId ? document.querySelector(`[data-menu-card-id="${itemId}"] img`) : null)
+        || (sourceEl && sourceEl.isConnected ? (sourceEl.closest('[data-menu-card-id]')?.querySelector('img') || sourceEl) : null);
+      if (!cardImg) return;
+
       const startRect = cardImg.getBoundingClientRect();
       const endRect = target.getBoundingClientRect();
       if (!startRect.width || !endRect.width) return;
@@ -1403,9 +1411,9 @@
 
       const anim = ghost.animate([
         { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-        { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 65}px) scale(0.85)`, opacity: 0.95, offset: 0.45 },
-        { transform: `translate(${dx}px, ${dy}px) scale(0.25)`, opacity: 0.1 }
-      ], { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+        { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 70}px) scale(0.9)`, opacity: 0.95, offset: 0.45 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.25)`, opacity: 0.15 }
+      ], { duration: 580, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
       anim.onfinish = () => ghost.remove();
     }
@@ -1456,7 +1464,7 @@
         cart.push({ id, name, price: Number(price), quantity: 1, imageUrl, notes: '', pointsCost });
       }
       updateCartUI({ changedId: id, morphed: !wasInCart });
-      flyToCart(sourceEl, imageUrl);
+      flyToCart(id, sourceEl, imageUrl);
       showQuickToast(`تم إضافة ${name} للسلة 🍔`);
     }
 
@@ -1473,7 +1481,7 @@
         showQuickToast(`تم حذف ${item.name} من السلة 🗑️`);
       }
       updateCartUI({ changedId: id, morphed: removed });
-      if (change > 0 && sourceEl) flyToCart(sourceEl, img);
+      if (change > 0) flyToCart(id, sourceEl, img);
     }
 
     function removeCartItem(id) {
