@@ -918,7 +918,12 @@
 
     window.addEventListener('DOMContentLoaded', loadInventory);
     window.addEventListener('focus', loadInventory);
-    setInterval(loadInventory, 10000); // Auto-refresh stock every 10 seconds
+    setInterval(() => {
+      if (!document.hidden) loadInventory();
+    }, 60000); // Auto-refresh stock every 60 seconds when tab is active
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) loadInventory();
+    });
   </script>
 </body>
 </html>

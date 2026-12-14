@@ -3467,7 +3467,9 @@
       isDeviceOnline = false;
       updateNetworkPillUI();
     });
-    setInterval(checkNetworkConnectivity, 15000);
+    setInterval(() => {
+      if (!document.hidden) checkNetworkConnectivity();
+    }, 120000);
 
     // Audio Notification State & Generator for Cashier
     let audioNotificationsEnabled = localStorage.getItem('dajja_audio_notif') !== 'false';
@@ -8569,14 +8571,26 @@
     initPosTicketScrollFollower();
     initSidebarPin();
 
-    // Auto-refresh live orders, shift summary, and expenses every 5 seconds for instant new order detection
+    // Optimized auto-refresh: live orders every 15s, shift summary & expenses every 60s, paused when tab is hidden
+    let pollTick = 0;
     setInterval(() => {
+      if (document.hidden) return;
+      pollTick++;
       loadLiveOrders();
-      loadCurrentShiftSummary();
-      if (activeReportsSubTab === 'expenses') {
-        loadExpensesData();
+      if (pollTick % 4 === 0) {
+        loadCurrentShiftSummary();
+        if (activeReportsSubTab === 'expenses') {
+          loadExpensesData();
+        }
       }
-    }, 5000);
+    }, 15000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        loadLiveOrders();
+        loadCurrentShiftSummary();
+      }
+    });
   </script>
 </body>
 </html>
